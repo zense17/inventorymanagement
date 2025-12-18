@@ -1,0 +1,110 @@
+{% extends "base.html" %}
+{% block content %}
+
+<style>
+  :root {
+    --login-bg: url("/static/images/banner-bg.png");
+  }
+
+  body {
+    background: var(--login-bg) no-repeat center center fixed;
+    background-size: cover;
+    position: relative;
+  }
+
+  /* Dark overlay for readability */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background: rgba(17, 24, 39, 0.55);
+    z-index: -1;
+  }
+
+  .login-wrapper {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+  }
+
+  .login-card {
+    background: rgba(255, 255, 255, 0.85);
+    backdrop-filter: blur(10px);
+    border-radius: 16px;
+    padding: 2.25rem;
+    width: 100%;
+    max-width: 380px;
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+  }
+
+  .login-title {
+    font-weight: 600;
+    margin-bottom: 1.75rem;
+    text-align: center;
+    color: #111827;
+    letter-spacing: 0.3px;
+  }
+
+  .form-label {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #374151;
+  }
+
+  .form-control {
+    border-radius: 10px;
+    padding: 11px 14px;
+    font-size: 0.9rem;
+  }
+
+  .form-control:focus {
+    box-shadow: 0 0 0 0.2rem rgba(37, 99, 235, 0.2);
+    border-color: #2563eb;
+  }
+
+  .btn-login {
+    padding: 11px;
+    border-radius: 10px;
+    font-weight: 500;
+    letter-spacing: 0.3px;
+  }
+
+  .login-footer {
+    margin-top: 1.25rem;
+    text-align: center;
+    font-size: 0.8rem;
+    color: #4b5563;
+  }
+</style>
+
+<div class="login-wrapper">
+  <div class="login-card">
+    <h3 class="login-title">Inventory System</h3>
+
+    <form method="post">
+      {{ form.hidden_tag() }}
+
+      <div class="mb-3">
+        {{ form.username.label(class="form-label") }}
+        {{ form.username(class="form-control", placeholder="Username") }}
+      </div>
+
+      <div class="mb-4">
+        {{ form.password.label(class="form-label") }}
+        {{ form.password(class="form-control", placeholder="Password") }}
+      </div>
+
+      <div class="d-grid">
+        {{ form.submit(class="btn btn-primary btn-login") }}
+      </div>
+    </form>
+
+    <div class="login-footer">
+      Authorized users only
+    </div>
+  </div>
+</div>
+
+{% endblock %}

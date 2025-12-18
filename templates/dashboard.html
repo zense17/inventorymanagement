@@ -1,0 +1,197 @@
+{% extends "base.html" %} {% block content %}
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h3 class="fw-semibold">Dashboard</h3>
+</div>
+
+<!-- LOW STOCK ALERT -->
+{% if low_stock > 0 %}
+<div
+  class="alert alert-warning d-flex justify-content-between align-items-center"
+  role="alert"
+>
+  <div>
+    <strong>Low stock alert:</strong> {{ low_stock }} item(s) need restocking.
+  </div>
+  <a href="{{ url_for('products', q='') }}" class="btn btn-sm btn-outline-dark">
+    View Products
+  </a>
+</div>
+{% else %}
+<div class="alert alert-success" role="alert">
+  <strong>All good:</strong> No low stock items right now.
+</div>
+{% endif %}
+
+<!-- STATS CARDS -->
+<div class="row g-3 mb-4">
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h6 class="text-muted mb-1">Total Products</h6>
+        <h2 class="fw-bold mb-0">{{ total_products }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h6 class="text-muted mb-1">Total Categories</h6>
+        <h2 class="fw-bold mb-0">{{ total_categories }}</h2>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h6 class="text-muted mb-1">Low Stock Items</h6>
+        <h2 class="fw-bold mb-0">{{ low_stock }}</h2>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHART + LOWEST ITEMS -->
+<div class="row g-4">
+  <div class="col-md-8">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <h6 class="mb-3 text-muted">Monthly Stock Out</h6>
+        <canvas id="salesChart" height="120"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-md-4">
+    <div class="card shadow-sm border-0 h-100">
+      <div class="card-body">
+        <h6 class="mb-3 text-muted">Lowest Quantity Items</h6>
+
+        <ul class="list-group list-group-flush">
+          {% for p in low_items %}
+          <li
+            class="list-group-item d-flex justify-content-between align-items-center px-0"
+          >
+            <div>
+              <strong>{{ p.name }}</strong><br />
+              <small class="text-muted">{{ p.sku }}</small>
+            </div>
+
+            {% if p.quantity <= p.reorder_level %}
+            <span class="badge bg-danger rounded-pill">
+              LOW: {{ p.quantity }}
+            </span>
+            {% else %}
+            <span class="badge bg-primary rounded-pill">
+              {{ p.quantity }}
+            </span>
+            {% endif %}
+          </li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+</div>
+<div class="row g-4 mt-1">
+  <div class="col-12">
+    <div class="card shadow-sm border-0">
+      <div class="card-body">
+        <h6 class="mb-3 text-muted">Recent Inventory Activity</h6>
+
+        <div class="table-responsive">
+          <table class="table table-sm align-middle mb-0">
+            <thead>
+              <tr class="text-muted">
+                <th>Date/Time</th>
+                <th>Product</th>
+                <th>Type</th>
+                <th class="text-end">Change</th>
+                <th>Reference</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for t in recent_activity %}
+              <tr>
+                <td>
+                  <small class="text-muted">
+                    {{ t.created_at.strftime("%Y-%m-%d %H:%M") }}
+                  </small>
+                </td>
+
+                <td>
+                  <strong>{{ t.product.name }}</strong><br />
+                  <small class="text-muted">{{ t.product.sku }}</small>
+                </td>
+
+                <td>
+                  {% if t.transaction_type == "out" %}
+                  <span class="badge bg-danger">Stock Out</span>
+                  {% else %}
+                  <span class="badge bg-success">Stock In</span>
+                  {% endif %}
+                </td>
+
+                <td class="text-end">
+                  {% if t.transaction_type == "out" %}
+                  <span class="text-danger fw-semibold">-{{ t.quantity }}</span>
+                  {% else %}
+                  <span class="text-success fw-semibold"
+                    >+{{ t.quantity }}</span
+                  >
+                  {% endif %}
+                </td>
+
+                <td>
+                  <small class="text-muted">{{ t.reference or "-" }}</small>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+
+        {% if recent_activity|length == 0 %}
+        <div class="text-muted">
+          No activity yet. Try adjusting stock on a product.
+        </div>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- CHART.JS -->
+<script>
+  const months = {{ months | tojson }};
+  const qtys = {{ qtys | tojson }};
+
+  const ctx = document.getElementById("salesChart").getContext("2d");
+  new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: months,
+      datasets: [
+        {
+          label: "Stock Out Quantity",
+          data: qtys,
+          tension: 0.3,
+          fill: false,
+        },
+      ],
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { display: true },
+      },
+      scales: {
+        y: { beginAtZero: true },
+      },
+    },
+  });
+</script>
+
+{% endblock %}
