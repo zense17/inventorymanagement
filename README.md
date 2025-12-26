@@ -3,8 +3,10 @@ PS. Make sure the virtual environment is activated before running the system.
 
 Step 1: Get the Project Files
 Copy the source code or clone the project repository from GitHub: https://github.com/zense17/inventorymanagement.git
+git clone https://github.com/zense17/inventorymanagement.git
+cd inventorymanagement
 
-Step 2: Create a Virtual Environment
+Step 2: Create a Virtual Environment 
 Create and activate a Python virtual environment to isolate dependencies.
 python -m venv venv
 Activate the virtual environment:
